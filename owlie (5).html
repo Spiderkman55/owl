@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>my owl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Quicksand:wght@400;500;600;700&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FBF3EC;
+    --white:#FFFDFB;
+    --pink-soft:#F6D8DE;
+    --pink-mid:#EFC1CC;
+    --rose:#D98CA0;
+    --rose-deep:#C97286;
+    --text:#6B4A46;
+    --text-soft:#A9877F;
+    --gold:#DDB05A;
+    --shadow:rgba(107,74,70,0.16);
+    --radius:22px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 10%, var(--pink-soft) 0%, transparent 45%),
+      radial-gradient(circle at 85% 85%, var(--pink-mid) 0%, transparent 40%),
+      var(--cream);
+    font-family:'Quicksand', sans-serif;
+    color:var(--text);
+    overflow-x:hidden;
+  }
+  .hand{ font-family:'Caveat', cursive; }
+  .serif{ font-family:'Playfair Display', serif; }
+  [hidden]{ display:none !important; }
+
+  /* ---------- Ambient floating hearts/stars background ---------- */
+  #ambient{ position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+  #ambient span{
+    position:absolute; bottom:-10%; font-size:18px; opacity:.35;
+    animation:floatUp linear infinite;
+    color:var(--rose);
+  }
+  @keyframes floatUp{
+    0%{ transform:translateY(0) rotate(0deg); opacity:0; }
+    10%{ opacity:.45; }
+    90%{ opacity:.35; }
+    100%{ transform:translateY(-110vh) rotate(25deg); opacity:0; }
+  }
+
+  /* ---------- Password screen ---------- */
+  #password-screen{
+    position:relative; z-index:2;
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    padding:24px;
+  }
+  .gate-card{
+    background:var(--white);
+    border-radius:28px;
+    padding:44px 36px 36px;
+    max-width:380px; width:100%;
+    text-align:center;
+    box-shadow:0 20px 50px var(--shadow);
+    border:1px solid var(--pink-soft);
+    animation:cardIn .7s ease both;
+  }
+  @keyframes cardIn{ from{opacity:0; transform:translateY(18px) scale(.97);} to{opacity:1; transform:translateY(0) scale(1);} }
+  .owl-wrap{ width:96px; margin:0 auto 6px; animation:breathe 4s ease-in-out infinite; }
+  @keyframes breathe{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.04);} }
+  .gate-hand{ font-size:24px; color:var(--rose-deep); margin:2px 0 0; }
+  .gate-title{ font-size:30px; margin:8px 0 10px; color:var(--text); }
+  .gate-sub{ font-size:14px; color:var(--text-soft); margin:0 0 22px; line-height:1.6; }
+  .gate-sub span{ display:block; }
+  #pw-input{
+    width:100%; padding:13px 16px; border-radius:14px; border:1.5px solid var(--pink-mid);
+    background:var(--cream); font-family:'Quicksand',sans-serif; font-size:15px; color:var(--text);
+    text-align:center; letter-spacing:2px; outline:none; transition:border-color .2s, box-shadow .2s;
+  }
+  #pw-input:focus{ border-color:var(--rose); box-shadow:0 0 0 4px rgba(217,140,160,.15); }
+  #unlock-btn{
+    margin-top:14px; width:100%; padding:13px; border:none; border-radius:14px;
+    background:linear-gradient(135deg, var(--rose), var(--rose-deep));
+    color:#fff; font-family:'Quicksand',sans-serif; font-weight:600; font-size:15px;
+    cursor:pointer; transition:transform .15s, box-shadow .15s;
+    box-shadow:0 8px 20px rgba(201,114,134,.35);
+  }
+  #unlock-btn:hover{ transform:translateY(-2px); box-shadow:0 12px 24px rgba(201,114,134,.42); }
+  #unlock-btn:active{ transform:translateY(0); }
+  #pw-error{ min-height:18px; font-size:12.5px; color:var(--rose-deep); margin-top:10px; }
+  .shake{ animation:shake .4s; }
+  @keyframes shake{ 20%,60%{transform:translateX(-6px);} 40%,80%{transform:translateX(6px);} }
+
+  /* ---------- Main app ---------- */
+  #main-app{ position:relative; z-index:2; min-height:100vh; padding:60px 20px 90px; }
+  .hero{ max-width:640px; margin:0 auto; text-align:center; position:relative; }
+  .hero .owl-wrap{ width:120px; }
+  .hero-hand{ color:var(--rose-deep); font-size:26px; margin:8px 0 2px; }
+  .hero-title{ font-size:clamp(28px,6vw,40px); margin:2px 0 10px; }
+  .hero-sub{ color:var(--text-soft); font-size:15.5px; line-height:1.7; max-width:440px; margin:0 auto; }
+
+  .divider{ display:flex; align-items:center; gap:10px; max-width:280px; margin:34px auto; color:var(--rose); }
+  .divider::before,.divider::after{ content:''; flex:1; height:1px; background:var(--pink-mid); }
+
+  /* ---------- Opening audio ---------- */
+  .audio-toggle{
+    position:fixed; top:18px; right:18px; z-index:40; width:46px; height:46px; border-radius:50%;
+    background:var(--white); border:1px solid var(--pink-soft); box-shadow:0 8px 20px var(--shadow);
+    display:flex; align-items:center; justify-content:center; font-size:18px; cursor:pointer; color:var(--rose-deep);
+    transition:transform .15s;
+  }
+  .audio-toggle:hover{ transform:scale(1.07); }
+  .audio-toggle.spin span{ display:inline-block; animation:spin 3s linear infinite; }
+  @keyframes spin{ from{transform:rotate(0);} to{transform:rotate(360deg);} }
+  .audio-add-link{
+    display:inline-flex; align-items:center; gap:6px; margin-top:16px; border:none; background:none;
+    color:var(--rose-deep); font-family:'Quicksand',sans-serif; font-weight:600; font-size:13px;
+    cursor:pointer; text-decoration:underline; text-underline-offset:3px;
+  }
+
+  /* ---------- Journey / places map (connected horizontal path) ---------- */
+  .journey-scroll{
+    max-width:640px; margin:48px auto 6px; overflow-x:auto; overflow-y:visible;
+    padding:34px 6px 26px; -webkit-overflow-scrolling:touch;
+  }
+  .journey-scroll::-webkit-scrollbar{ height:6px; }
+  .journey-scroll::-webkit-scrollbar-thumb{ background:var(--pink-mid); border-radius:6px; }
+  .journey-track{
+    position:relative; display:inline-flex; align-items:flex-end; gap:64px;
+    padding:40px 34px 0; min-width:100%; width:max-content; margin:0 auto;
+  }
+  .journey-line{ position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible; pointer-events:none; z-index:1; }
+  .journey-line path{ fill:none; stroke:var(--rose); stroke-width:2.5; stroke-dasharray:1 12; stroke-linecap:round; opacity:.55; }
+  .journey-hint{ text-align:center; font-size:12px; color:var(--text-soft); margin-top:2px; }
+  .place-node{
+    position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; gap:8px;
+    width:112px; background:none; border:none; cursor:pointer; font-family:'Quicksand',sans-serif; flex-shrink:0;
+  }
+  .place-node:nth-child(4n+2){ transform:translateY(-34px); }
+  .place-node:nth-child(4n+3){ transform:translateY(10px); }
+  .place-node:nth-child(4n+4){ transform:translateY(-18px); }
+  .place-circle{
+    width:74px; height:74px; border-radius:50%; background:var(--white); border:2px solid var(--pink-mid);
+    display:flex; align-items:center; justify-content:center; font-size:30px; box-shadow:0 12px 26px var(--shadow);
+    transition:transform .2s, border-color .2s, box-shadow .2s;
+  }
+  .place-node:hover .place-circle{ transform:translateY(-4px) scale(1.05); border-color:var(--rose); }
+  .place-node.home .place-circle{ border-color:var(--gold); background:linear-gradient(160deg,#FFF7E6,var(--white)); }
+  .place-name{ font-weight:600; font-size:12.5px; color:var(--text); text-align:center; line-height:1.3; }
+  .place-hint{ font-size:10.5px; color:var(--text-soft); text-align:center; }
+  .owl-marker{
+    position:absolute; z-index:3; top:-6px; width:42px; pointer-events:none;
+    transition:left .55s cubic-bezier(.34,1.56,.64,1), top .55s cubic-bezier(.34,1.56,.64,1);
+  }
+  .owl-marker.jump{ animation:owlJump .55s ease; }
+  @keyframes owlJump{ 0%{transform:translateY(0);} 40%{transform:translateY(-16px) rotate(-6deg);} 70%{transform:translateY(2px) rotate(4deg);} 100%{transform:translateY(0);} }
+
+  /* ---------- Place modal ---------- */
+  .place-overlay{
+    position:fixed; inset:0; z-index:50; background:rgba(107,74,70,.38); backdrop-filter:blur(2px);
+    display:flex; align-items:center; justify-content:center; padding:20px;
+    opacity:0; pointer-events:none; transition:opacity .25s;
+  }
+  .place-overlay.show{ opacity:1; pointer-events:auto; }
+  .place-modal{
+    background:var(--white); border-radius:26px; max-width:440px; width:100%; max-height:86vh; overflow-y:auto;
+    box-shadow:0 24px 60px rgba(107,74,70,.3); border:1px solid var(--pink-soft);
+    transform:translateY(16px) scale(.97); transition:transform .25s;
+    padding:26px 24px 24px;
+  }
+  .place-overlay.show .place-modal{ transform:translateY(0) scale(1); }
+  .place-modal-top{ display:flex; align-items:center; gap:12px; margin-bottom:4px; }
+  .place-modal-emoji{ font-size:34px; }
+  .place-modal-title{ font-size:21px; margin:0; }
+  .place-close{
+    margin-left:auto; border:none; background:var(--cream); width:32px; height:32px; border-radius:50%;
+    font-size:16px; color:var(--text-soft); cursor:pointer; flex-shrink:0;
+  }
+  .place-close:hover{ background:var(--pink-soft); color:var(--rose-deep); }
+  .place-modal-message{
+    width:100%; box-sizing:border-box; background:var(--cream); border-radius:14px; padding:14px;
+    font-family:'Quicksand',sans-serif; font-size:14.5px; color:var(--text); line-height:1.65;
+    min-height:96px; margin:14px 0 0; white-space:pre-wrap;
+    border:none; resize:none; outline:none;
+  }
+  .place-modal-message:focus{ box-shadow:0 0 0 3px rgba(217,140,160,.18); }
+  .place-photos{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
+  .place-photos img{ width:100%; aspect-ratio:1; object-fit:cover; border-radius:10px; box-shadow:0 4px 10px var(--shadow); }
+  .photo-item{ position:relative; }
+  .photo-remove-btn{
+    position:absolute; top:4px; right:4px; width:22px; height:22px; border-radius:50%;
+    border:none; background:rgba(107,74,70,.6); color:#fff; font-size:12px; line-height:1;
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .photo-remove-btn:hover{ background:var(--rose-deep); }
+  .place-photos-head{ display:flex; align-items:center; justify-content:space-between; margin-top:16px; }
+  .place-photos-label{ font-size:12px; font-weight:600; letter-spacing:.3px; color:var(--text-soft); text-transform:uppercase; }
+  .add-photo-btn{
+    width:26px; height:26px; border-radius:50%; border:1.4px dashed var(--pink-mid); background:var(--cream);
+    color:var(--text-soft); font-size:15px; line-height:1; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; flex-shrink:0; transition:transform .15s, border-color .15s, color .15s;
+  }
+  .add-photo-btn:hover{ border-color:var(--rose); color:var(--rose-deep); background:var(--pink-soft); transform:scale(1.08); }
+
+  /* ---------- Toast ---------- */
+  #toast{
+    position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--text); color:var(--white); padding:10px 18px; border-radius:999px;
+    font-size:13px; z-index:60; opacity:0; pointer-events:none; transition:.3s; font-family:'Quicksand',sans-serif;
+  }
+  #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  footer{ text-align:center; margin-top:40px; font-size:14px; color:var(--text-soft); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.01ms !important; animation-iteration-count:1 !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="ambient"></div>
+
+<!-- ============================================================
+     PASSWORD GATE
+============================================================ -->
+<div id="password-screen">
+  <div class="gate-card" id="gate-card">
+    <p class="hand gate-hand" id="gate-hand">for someone i love,</p>
+    <div class="owl-wrap">
+      <svg viewBox="0 0 100 100" width="100%">
+        <ellipse cx="50" cy="60" rx="30" ry="28" fill="#EFC1CC"/>
+        <circle cx="38" cy="48" r="13" fill="#FFFDFB"/>
+        <circle cx="62" cy="48" r="13" fill="#FFFDFB"/>
+        <circle class="pupil-l" cx="38" cy="48" r="6" fill="#6B4A46"/>
+        <circle class="pupil-r" cx="62" cy="48" r="6" fill="#6B4A46"/>
+        <polygon points="50,54 45,64 55,64" fill="#DDB05A"/>
+        <path d="M20 34 Q30 14 42 30 Z" fill="#D98CA0"/>
+        <path d="M80 34 Q70 14 58 30 Z" fill="#D98CA0"/>
+        <path d="M30 82 Q50 92 70 82 Q50 78 30 82 Z" fill="#D98CA0"/>
+      </svg>
+    </div>
+    <h1 class="serif gate-title" id="gate-title">Owl</h1>
+    <p class="gate-sub" id="gate-sub">
+      <span>There are little wonders here.</span>
+      <span>Type the password to come in</span>
+    </p>
+    <input type="password" id="pw-input" placeholder="password..." autocomplete="off">
+    <button id="unlock-btn">Open the Door 🔑</button>
+    <div id="pw-error"></div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MAIN PAGE
+============================================================ -->
+<div id="main-app" hidden>
+
+  <button class="audio-toggle" id="audio-toggle" title="Opening music" hidden><span id="audio-icon">🔊</span></button>
+
+  <div class="hero">
+    <div class="owl-wrap">
+      <svg viewBox="0 0 100 100" width="100%">
+        <ellipse cx="50" cy="60" rx="34" ry="30" fill="#F6D8DE"/>
+        <circle cx="36" cy="46" r="14" fill="#FFFDFB"/>
+        <circle cx="64" cy="46" r="14" fill="#FFFDFB"/>
+        <circle cx="36" cy="46" r="6.5" fill="#6B4A46"/>
+        <circle cx="64" cy="46" r="6.5" fill="#6B4A46"/>
+        <polygon points="50,53 44,64 56,64" fill="#DDB05A"/>
+        <path d="M16 32 Q28 8 42 28 Z" fill="#D98CA0"/>
+        <path d="M84 32 Q72 8 58 28 Z" fill="#D98CA0"/>
+        <path d="M26 84 Q50 96 74 84 Q50 79 26 84 Z" fill="#D98CA0"/>
+        <ellipse cx="50" cy="72" rx="10" ry="6" fill="#FBF3EC"/>
+      </svg>
+    </div>
+    <p class="hand hero-hand" id="hero-hand">hii, bayii.</p>
+    <h1 class="serif hero-title" id="hero-title">Welcome to our nest</h1>
+    <p class="hero-sub" id="hero-sub">A little place I made just for you, filled with love and affection. I hope you'll love it.</p>
+    <button class="audio-add-link" id="audio-add-link" hidden>🎵 add opening song</button>
+    <input type="file" accept="audio/*" hidden id="audio-file-input">
+  </div>
+
+  <div class="divider hand" id="section-divider">✿ explore our places ✿</div>
+
+  <!-- ---------- Places map (journey) ---------- -->
+  <div class="journey-scroll">
+    <div class="journey-track" id="journey">
+      <svg class="journey-line" id="journey-line"><path id="journey-path" d=""></path></svg>
+      <img class="owl-marker" id="owl-marker" src="" alt="">
+    </div>
+  </div>
+  <p class="journey-hint hand">← swipe to see other places →</p>
+
+  <footer class="hand">made with love, especially for you 🤍🦉</footer>
+</div>
+
+<!-- ---------- Place detail modal ---------- -->
+<div class="place-overlay" id="place-overlay">
+  <div class="place-modal">
+    <div class="place-modal-top">
+      <span class="place-modal-emoji" id="pm-emoji">🌳</span>
+      <h2 class="serif place-modal-title" id="pm-title">Place</h2>
+      <button class="place-close" id="pm-close">✕</button>
+    </div>
+    <textarea class="place-modal-message" id="pm-message" readonly></textarea>
+    <div class="place-photos-head" id="pm-photos-head" hidden>
+      <span class="place-photos-label">Photos</span>
+      <button class="add-photo-btn" id="pm-add-photo-btn" title="Add photo" hidden>+</button>
+    </div>
+    <div class="place-photos" id="pm-photos"></div>
+    <input type="file" accept="image/*" multiple hidden id="pm-photo-input">
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   SECTION 1 — CONFIGURATION
+   Edit this section any time to change names, titles, text,
+   places, and passwords without touching the code below.
+============================================================ */
+const CONFIG = {
+  password: "0128",              // viewer password — share this with the person you send the link to
+
+  // owner password — keep this secret for yourself. Unlocking with this
+  // password shows the same page PLUS the "add photo" / "add song"
+  // controls, so only you can add content. Anyone using the viewer
+  // password above never sees those controls.
+  ownerPassword: "Rhndra22",    // change this to your own secret password
+
+  gateHand: "for someone i love,",    // handwritten line on the gate
+  gateTitle: "Owl",                   // title on the gate (can be a nickname)
+  gateSubLine1: "There are little wonders here.",
+  gateSubLine2: "Type the password to come in",
+  gateButton: "Open the Door 🔑",
+
+  heroHand: "hii, bayii.",
+  heroTitle: "Welcome to our nest",
+  heroSub: "A little place I made just for you, filled with love and affection. I hope you'll love it.",
+
+  sectionDivider: "✿ Help the owl get her nest ✿",
+
+  // optional opening audio link (direct mp3). Leave empty if you want
+  // to upload it via the "add song" button on the main page instead.
+  welcomeAudioUrl: "",
+
+  // places owlie can open. The last place = Owl's nest.
+  places: [
+    { id:"p1", emoji:"🌳", name:"Forest", message:`my little owl
+
+she’s my little owl, a little girl with a big heart, a cute laugh, and way too many stories to tell.
+she’s kind, caring, patient, and sometimes a little too talkative. she gets sulky over little things, complains when she’s tired, and somehow still manages to make me smile through all of it.
+but beneath all those little moods is someone who loves deeply and cares more than she shows. she has a gentle heart, and the way she loves the people around her is something i’ll always adore.
+
+i don’t think she realizes how special she is to me, but if i could give her a little place of her own, somewhere she could always come back to, it would be here. because wherever my little owl is,
+that’s where a little piece of my heart will always be.` },
+    { id:"p2", emoji:"🌷", name:"Garden", message:`Reason why i love you
+
+1. I love you cause you're you
+2. I love you because you're patient with me, even when I don't deserve it
+3. I love you because your laughter is infectious, and it lights up my world.
+4. I love you because you make even the simplest moments feel special.
+5. I love you because you believe in us, even when I doubt
+6. I love you because of the way your voice sounds when you're excited to tell me something.
+7. I love you because you understand me better than anyone else ever has.
+8. I love you because you make me smile even on the hardest days.
+9. I love you because you make me want to be better for you
+10. I love you because you make me feel like I'm the luckiest person in the world.` },
+    { id:"p3", emoji:"🏔", name:"Hill", message:`my favorite pictures of you
+
+every picture of you is beautiful, but these will always be my favorites 🤍` },
+    { id:"p4", emoji:"🪹", name:"Owl's Nest", message:`for my little owl
+
+nanad, my love. i hope you always remember how deeply you’re loved. not just on the days when you feel happy and beautiful, but also on the days when you’re tired, upset, confused, or when you feel like you’re not enough.
+
+you don’t always have to be strong, baby. you don’t have to figure everything out on your own. sometimes, it’s okay to slow down, take a breath, and let someone take care of you too and please, don’t be too hard on yourself. you’re still growing, still learning, and still figuring things out, just like everyone else. you’re allowed to make mistakes. just learn from them, keep going, and don’t forget to be kind to yourself along the way. thank you for being patient with me. 
+
+thank you for loving me in your own little ways, for listening to all my stories, for staying through the difficult days, and for somehow making even the most ordinary moments feel special.
+i’m grateful for every laugh we share, every latenight conversation, every little argument that we eventually laugh about, and even the quiet moments when we don’t have to say much at all.
+i know i’m not always the best at finding the right words, and i know i’m not a perfect boyfriend either. but i hope you know that having you in my life is something i’m genuinely grateful for.
+so if life ever feels too heavy, come back to me, okay? you don’t have to carry everything by yourself. let me be there for you too.
+
+keep growing, keep dreaming, and please keep being the silly, talkative, loving little owl that i fell in love with. and wherever life takes us, i hope you never forget this..
+
+you are loved. you are precious. and you will always have a home in my heart 🤍 mau.`, isHome:true }
+  ]
+};
+
+/* Apply configuration to the page */
+document.getElementById('gate-hand').textContent = CONFIG.gateHand;
+document.getElementById('gate-title').textContent = CONFIG.gateTitle;
+document.getElementById('gate-sub').children[0].textContent = CONFIG.gateSubLine1;
+document.getElementById('gate-sub').children[1].textContent = CONFIG.gateSubLine2;
+document.getElementById('unlock-btn').textContent = CONFIG.gateButton;
+document.getElementById('hero-hand').textContent = CONFIG.heroHand;
+document.getElementById('hero-title').textContent = CONFIG.heroTitle;
+document.getElementById('hero-sub').textContent = CONFIG.heroSub;
+document.getElementById('section-divider').textContent = CONFIG.sectionDivider;
+document.title = CONFIG.gateTitle;
+
+/* ============================================================
+   SECTION 2 — AMBIENT BACKGROUND (floating hearts & stars)
+============================================================ */
+(function ambient(){
+  const wrap = document.getElementById('ambient');
+  const glyphs = ['♡','✦','♡','✧'];
+  for(let i=0;i<16;i++){
+    const s = document.createElement('span');
+    s.textContent = glyphs[Math.floor(Math.random()*glyphs.length)];
+    s.style.left = Math.random()*100+'%';
+    s.style.fontSize = (12+Math.random()*14)+'px';
+    s.style.animationDuration = (14+Math.random()*14)+'s';
+    s.style.animationDelay = (Math.random()*14)+'s';
+    wrap.appendChild(s);
+  }
+})();
+
+/* ============================================================
+   SECTION 2b — STORAGE
+   Uses the shared persistent storage available inside Claude
+   artifacts (window.storage, shared:true) so that photos, the
+   song, and place messages you add are visible to EVERYONE who
+   opens the link — not just your own device. If this page is
+   ever opened outside that environment, it quietly falls back
+   to the browser's own localStorage instead (device-only).
+============================================================ */
+const hasCloudStorage = (typeof window !== 'undefined' && !!window.storage);
+const store = {
+  async get(key){
+    if(hasCloudStorage){
+      const res = await window.storage.get(key, true); // shared = true
+      return res ? { key, value: res.value } : null;
+    }
+    const v = localStorage.getItem(key);
+    return v !== null ? { key, value:v } : null;
+  },
+  async set(key, value){
+    if(hasCloudStorage){
+      await window.storage.set(key, value, true); // shared = true
+      return { key, value };
+    }
+    localStorage.setItem(key, value);
+    return { key, value };
+  }
+};
+
+/* ============================================================
+   SECTION 3 — TOAST NOTIFICATIONS
+============================================================ */
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._id);
+  showToast._id = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+/* ============================================================
+   SECTION 4 — PASSWORD GATE
+   Two passwords: CONFIG.password (viewer — share this with the
+   person you send the link to) and CONFIG.ownerPassword (only
+   for you). Unlocking with the owner password sets isOwner=true,
+   which is the only thing that reveals the "add photo" / "add
+   song" controls anywhere on the page.
+============================================================ */
+const pwInput = document.getElementById('pw-input');
+const unlockBtn = document.getElementById('unlock-btn');
+const pwError = document.getElementById('pw-error');
+const gateCard = document.getElementById('gate-card');
+let isOwner = false;
+
+function tryUnlock(){
+  const val = pwInput.value;
+  if(val === CONFIG.password || val === CONFIG.ownerPassword){
+    isOwner = (val === CONFIG.ownerPassword);
+    document.getElementById('password-screen').style.display = 'none';
+    document.getElementById('main-app').hidden = false;
+    initPlaces();
+    initAudio(); // called directly inside this click so autoplay is allowed without a second tap
+  } else {
+    pwError.textContent = 'Hmm, try again';
+    gateCard.classList.remove('shake'); void gateCard.offsetWidth; gateCard.classList.add('shake');
+  }
+}
+unlockBtn.addEventListener('click', tryUnlock);
+pwInput.addEventListener('keydown', e=>{ if(e.key==='Enter') tryUnlock(); });
+
+/* ============================================================
+   SECTION 5 — OPENING AUDIO (plays automatically once the
+   password is correct, no extra tap needed)
+============================================================ */
+const bgAudio = new Audio();
+bgAudio.loop = true;
+const audioToggle = document.getElementById('audio-toggle');
+const audioIcon = document.getElementById('audio-icon');
+const audioAddLink = document.getElementById('audio-add-link');
+const audioFileInput = document.getElementById('audio-file-input');
+
+async function initAudio(){
+  let src = CONFIG.welcomeAudioUrl || '';
+  try{
+    const res = await store.get('owlie-audio');
+    if(res && res.value) src = res.value;
+  }catch(e){ /* no song saved yet */ }
+
+  if(src){
+    bgAudio.src = src;
+    audioToggle.hidden = false;
+    audioAddLink.hidden = true;
+    try{
+      await bgAudio.play();
+      audioIcon.textContent = '🔊';
+      audioToggle.classList.add('spin');
+    }catch(e){
+      // some browsers still block autoplay here — quietly resume on
+      // the very next tap anywhere on the page, no prompt needed
+      audioIcon.textContent = '🔈';
+      armAutoResume();
+    }
+  } else if(isOwner){
+    // only the owner ever sees the "add song" control
+    audioAddLink.hidden = false;
+  }
+}
+
+function armAutoResume(){
+  const resume = ()=>{
+    bgAudio.play().then(()=>{
+      audioIcon.textContent = '🔊';
+      audioToggle.classList.add('spin');
+    }).catch(()=>{});
+    document.removeEventListener('pointerdown', resume);
+  };
+  document.addEventListener('pointerdown', resume, { once:true });
+}
+
+audioToggle.addEventListener('click', ()=>{
+  if(bgAudio.paused){
+    bgAudio.play().then(()=>{
+      audioIcon.textContent = '🔊';
+      audioToggle.classList.add('spin');
+    }).catch(()=>showToast('Music can\'t play yet 🥲'));
+  } else {
+    bgAudio.pause();
+    audioIcon.textContent = '🔈';
+    audioToggle.classList.remove('spin');
+  }
+});
+
+audioAddLink.addEventListener('click', ()=> audioFileInput.click());
+audioFileInput.addEventListener('change', e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async ()=>{
+    const dataUrl = reader.result;
+    bgAudio.src = dataUrl;
+    audioToggle.hidden = false;
+    audioAddLink.hidden = true;
+    try{
+      await bgAudio.play();
+      audioIcon.textContent = '🔊';
+      audioToggle.classList.add('spin');
+    }catch(e){ audioIcon.textContent = '🔈'; }
+    try{ await store.set('owlie-audio', dataUrl); }
+    catch(e){ showToast('Song is too large to save permanently, but it will still play this session 🎵'); }
+    showToast('Opening song added 🎵');
+  };
+  reader.readAsDataURL(file);
+});
+
+/* ============================================================
+   SECTION 6 — PLACES MAP (owlie hops from one place to another)
+============================================================ */
+const journey = document.getElementById('journey');
+const owlMarker = document.getElementById('owl-marker');
+const owlSvgDataUrl = 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <ellipse cx="50" cy="60" rx="30" ry="28" fill="#F6D8DE"/>
+    <circle cx="38" cy="48" r="12" fill="#FFFDFB"/>
+    <circle cx="62" cy="48" r="12" fill="#FFFDFB"/>
+    <circle cx="38" cy="48" r="5.5" fill="#6B4A46"/>
+    <circle cx="62" cy="48" r="5.5" fill="#6B4A46"/>
+    <polygon points="50,54 45,64 55,64" fill="#DDB05A"/>
+    <path d="M20 34 Q30 14 42 30 Z" fill="#D98CA0"/>
+    <path d="M80 34 Q70 14 58 30 Z" fill="#D98CA0"/>
+    <path d="M30 82 Q50 92 70 82 Q50 78 30 82 Z" fill="#D98CA0"/>
+  </svg>
+`);
+owlMarker.src = owlSvgDataUrl;
+
+let places = [];
+
+async function initPlaces(){
+  let stored = null;
+  try{
+    const res = await store.get('owlie-places');
+    if(res) stored = JSON.parse(res.value);
+  }catch(e){ /* no saved changes yet */ }
+
+  places = CONFIG.places.map(p=>{
+    const saved = stored && stored.find(s=>s.id===p.id);
+    return { id:p.id, emoji:p.emoji, name:p.name, isHome:!!p.isHome,
+      message: saved ? saved.message : p.message,
+      photos: saved ? saved.photos : [] };
+  });
+
+  renderJourney();
+}
+
+function scheduleSavePlaces(){
+  clearTimeout(scheduleSavePlaces._t);
+  scheduleSavePlaces._t = setTimeout(persistPlaces, 500);
+}
+async function persistPlaces(){
+  try{ await store.set('owlie-places', JSON.stringify(places)); }
+  catch(e){ showToast('Some photos are too large to save permanently.'); }
+}
+
+function renderJourney(){
+  journey.querySelectorAll('.place-node').forEach(el=>el.remove());
+  places.forEach(place=>{
+    const btn = document.createElement('button');
+    btn.className = 'place-node ' + (place.isHome ? 'home' : '');
+    btn.dataset.id = place.id;
+    btn.innerHTML = `
+      <span class="place-circle">${place.emoji}</span>
+      <span class="place-name">${place.name}</span>
+      <span class="place-hint">${place.isHome ? "owl's nest ✿" : 'tap to open'}</span>
+    `;
+    journey.appendChild(btn);
+    btn.addEventListener('click', ()=> hopTo(place, btn));
+  });
+  // draw the connecting line & position the owl at the first place once layout is ready
+  requestAnimationFrame(()=>{
+    drawJourneyLine();
+    const firstNode = journey.querySelector('.place-node');
+    if(firstNode) positionOwlAt(firstNode, false);
+    if(document.fonts && document.fonts.ready){
+      document.fonts.ready.then(()=>{
+        drawJourneyLine();
+        if(firstNode) positionOwlAt(firstNode, false);
+      });
+    }
+  });
+}
+
+function nodeCenter(nodeEl){
+  const jRect = journey.getBoundingClientRect();
+  const circle = nodeEl.querySelector('.place-circle');
+  const cRect = circle.getBoundingClientRect();
+  return {
+    x: (cRect.left - jRect.left) + cRect.width/2,
+    y: (cRect.top - jRect.top) + cRect.height/2
+  };
+}
+
+function drawJourneyLine(){
+  const nodes = Array.from(journey.querySelectorAll('.place-node'));
+  const svg = document.getElementById('journey-line');
+  const path = document.getElementById('journey-path');
+  if(!nodes.length) return;
+  svg.setAttribute('width', journey.scrollWidth);
+  svg.setAttribute('height', journey.scrollHeight);
+  const pts = nodes.map(nodeCenter);
+  let d = `M ${pts[0].x} ${pts[0].y}`;
+  for(let i=1;i<pts.length-1;i++){
+    const midX = (pts[i].x + pts[i+1].x) / 2;
+    const midY = (pts[i].y + pts[i+1].y) / 2;
+    d += ` Q ${pts[i].x} ${pts[i].y}, ${midX} ${midY}`;
+  }
+  d += ` L ${pts[pts.length-1].x} ${pts[pts.length-1].y}`;
+  path.setAttribute('d', d);
+}
+
+function positionOwlAt(nodeEl, animate){
+  const c = nodeCenter(nodeEl);
+  owlMarker.style.left = (c.x - 21) + 'px';
+  owlMarker.style.top = (c.y - 40) + 'px';
+  if(animate){
+    owlMarker.classList.remove('jump'); void owlMarker.offsetWidth; owlMarker.classList.add('jump');
+  }
+}
+
+function hopTo(place, nodeEl){
+  positionOwlAt(nodeEl, true);
+  setTimeout(()=> openPlace(place), 320);
+}
+
+let resizeTimer = null;
+window.addEventListener('resize', ()=>{
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(()=>{
+    drawJourneyLine();
+    const activeNode = journey.querySelector('.place-node');
+    if(activeNode) positionOwlAt(activeNode, false);
+  }, 200);
+});
+
+/* ---------- Place detail modal ----------
+   Everyone sees the message as plain text. The photo section only
+   appears if there are photos to show, or if you (the owner) are
+   logged in with the owner password. The "+" add-photo button only
+   ever appears for the owner — regular visitors never see it. */
+const placeOverlay = document.getElementById('place-overlay');
+const pmEmoji = document.getElementById('pm-emoji');
+const pmTitle = document.getElementById('pm-title');
+const pmMessage = document.getElementById('pm-message');
+const pmPhotosHead = document.getElementById('pm-photos-head');
+const pmPhotos = document.getElementById('pm-photos');
+const pmPhotoInput = document.getElementById('pm-photo-input');
+const pmAddPhotoBtn = document.getElementById('pm-add-photo-btn');
+const pmClose = document.getElementById('pm-close');
+let activePlace = null;
+
+function openPlace(place){
+  activePlace = place;
+  pmEmoji.textContent = place.emoji;
+  pmTitle.textContent = place.name;
+  pmMessage.value = place.message;
+  pmMessage.readOnly = !isOwner;
+  pmAddPhotoBtn.hidden = !isOwner;
+  renderPlacePhotos();
+  placeOverlay.classList.add('show');
+}
+function closePlace(){
+  placeOverlay.classList.remove('show');
+  activePlace = null;
+}
+pmClose.addEventListener('click', closePlace);
+placeOverlay.addEventListener('click', e=>{ if(e.target === placeOverlay) closePlace(); });
+pmAddPhotoBtn.addEventListener('click', ()=> pmPhotoInput.click());
+
+pmMessage.addEventListener('input', ()=>{
+  if(!activePlace || !isOwner) return;
+  activePlace.message = pmMessage.value;
+  scheduleSavePlaces();
+});
+
+function renderPlacePhotos(){
+  pmPhotos.innerHTML = '';
+  activePlace.photos.forEach((src, idx)=>{
+    const wrap = document.createElement('div');
+    wrap.className = 'photo-item';
+    const img = document.createElement('img');
+    img.src = src;
+    wrap.appendChild(img);
+    if(isOwner){
+      const rm = document.createElement('button');
+      rm.className = 'photo-remove-btn';
+      rm.textContent = '✕';
+      rm.title = 'Delete photo';
+      rm.addEventListener('click', ()=>{
+        activePlace.photos.splice(idx, 1);
+        renderPlacePhotos();
+        scheduleSavePlaces();
+        showToast('photo deleted');
+      });
+      wrap.appendChild(rm);
+    }
+    pmPhotos.appendChild(wrap);
+  });
+  // show the "Photos" row only when there's something to show, or
+  // when the owner is logged in and could add something
+  pmPhotosHead.hidden = !(activePlace.photos.length || isOwner);
+}
+
+pmPhotoInput.addEventListener('change', e=>{
+  const files = Array.from(e.target.files);
+  if(!files.length || !activePlace) return;
+  let remaining = files.length;
+  files.forEach(file=>{
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      activePlace.photos.push(reader.result);
+      remaining--;
+      if(remaining===0){ renderPlacePhotos(); scheduleSavePlaces(); showToast('added pictures'); }
+    };
+    reader.readAsDataURL(file);
+  });
+  pmPhotoInput.value = '';
+});
+</script>
+</body>
+</html>
